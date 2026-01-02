@@ -1,0 +1,64 @@
+<!DOCTYPE html><html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>AEST BATTLE</title>
+  <style>
+    body { margin: 0; background:#0b0b0f; color:#e6e6eb; font-family: monospace; }
+    canvas { display:block; margin:auto; background:#14141c; image-rendering: pixelated; }
+    #ui { position:fixed; top:10px; left:10px; background:#1f1f2e; padding:8px; border-radius:8px; }
+    button { background:#2d2d44; color:#fff; border:none; padding:4px 8px; margin-top:4px; cursor:pointer; }
+  </style>
+</head>
+<body>
+<div id="ui">
+  <div id="stats"></div>
+  <button onclick="spawnBoss()">Spawn Boss</button>
+  <button onclick="toggleMultiplayer()">Toggle Local Co‑Op</button>
+</div>
+<canvas id="game" width="512" height="384"></canvas>
+<script>
+/* =========================
+   CORE GAME DATA
+========================= */
+const TILE = 16;
+const canvas = document.getElementById('game');
+const ctx = canvas.getContext('2d');const world = { name: "Ashvale Kingdom", villages: [], kingdoms: [] };
+
+const player = { name: "Low Knight", x: 100, y: 100, hp: 100, maxHp: 100, attack: 10, coins: 500, gems: 1, rank: "Bronze Knight", armor: "Rusty Plate", weapon: "Iron Sword" };
+
+const friend = { active: false, x: 120, y: 100, hp: 80 };
+
+let enemies = [];
+
+/* ========================= ENEMIES & BOSSES ========================= */ function spawnBoss() { enemies.push({ type: 'Three‑Headed Dragon', x: 300, y: 200, hp: 300, boss: true }); }
+
+function spawnEnemy(type) { enemies.push({ type, x: Math.random()*480, y: Math.random()*350, hp: 40, boss: false }); }
+
+['Goblin','Demon','Serpent'].forEach(e => spawnEnemy(e));
+
+/* ========================= INPUT ========================= */ const keys = {}; window.addEventListener('keydown', e => keys[e.key]=true); window.addEventListener('keyup', e => keys[e.key]=false);
+
+function move(entity) { if(keys['ArrowUp']) entity.y -= 2; if(keys['ArrowDown']) entity.y += 2; if(keys['ArrowLeft']) entity.x -= 2; if(keys['ArrowRight']) entity.x += 2; }
+
+/* ========================= COMBAT ========================= */ function attack() { enemies.forEach((e,i)=>{ const dx = e.x-player.x; const dy = e.y-player.y; if(Math.abs(dx)<20 && Math.abs(dy)<20){ e.hp -= player.attack; if(e.hp<=0){ if(e.boss) player.coins += 500000; enemies.splice(i,1); } } }); } window.addEventListener('keypress', e=>{ if(e.key===' ') attack(); });
+
+/* ========================= MULTIPLAYER (LOCAL/OFFLINE) ========================= */ function toggleMultiplayer(){ friend.active = !friend.active; }
+
+/* ========================= RENDERING ========================= */ function drawEntity(x,y,color,label){ ctx.fillStyle=color; ctx.fillRect(x,y,TILE,TILE); ctx.fillStyle='#fff'; ctx.fillText(label,x-4,y-4); }
+
+function draw(){ ctx.clearRect(0,0,canvas.width,canvas.height);
+
+drawEntity(player.x,player.y,'#6aa84f','You'); if(friend.active) drawEntity(friend.x,friend.y,'#3d85c6','Ally');
+
+enemies.forEach(e=>{ drawEntity(e.x,e.y, e.boss?'#cc0000':'#a64d79', e.type[0]); }); }
+
+/* ========================= GAME LOOP ========================= */ function update(){ move(player); if(friend.active) friend.x += Math.sin(Date.now()/500);
+
+document.getElementById('stats').innerHTML = <b>${player.rank}</b><br> HP: ${player.hp}/${player.maxHp}<br> Coins: ${player.coins}<br> Gems: ${player.gems}<br> Weapon: ${player.weapon}<br> Armor: ${player.armor}; }
+
+function loop(){ update(); draw(); requestAnimationFrame(loop); } loop();
+
+/* ========================= FUTURE EXPANSION HOOKS ========================= */ // WebSocket multiplayer // Kingdom creation & PvP wars // Guild building system // NPC dialogue & quest chains // Equipment rarity & crafting </script>
+
+</body>
+</html>player.coinsfriend.activee.boss?'#cc0000':'#a64d79',
